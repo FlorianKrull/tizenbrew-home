@@ -1,0 +1,364 @@
+/* Ausgelegt für 1920x1080 und Chromium 56 (Tizen 4): kein CSS-Grid, kein
+   Flexbox-gap, kein backdrop-filter. Animiert werden nur transform und opacity. */
+
+* { box-sizing: border-box; }
+
+html {
+  width: 100%;
+  height: 100%;
+  background: #05070a;
+}
+
+html, body {
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  color: #fff;
+  font-family: "SamsungOne", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+
+/* Hintergrund: Foto plus Verläufe für die Lesbarkeit */
+#wallpaper {
+  position: absolute;
+  top: 0; left: 0;
+  width: 1920px; height: 1080px;
+  background: #05070a center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+
+#wallpaper.loaded { opacity: 1; }
+
+#shade {
+  position: absolute;
+  top: 0; left: 0;
+  width: 1920px; height: 1080px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 22%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.35) 38%, rgba(0, 0, 0, 0) 62%);
+  transition: background-color 250ms ease-out;
+}
+
+body.all-open #shade { background-color: rgba(4, 6, 10, 0.8); }
+
+/* Uhr oben rechts, wie in tvOS */
+#clock {
+  position: absolute;
+  top: 58px;
+  right: 96px;
+  text-align: right;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+}
+
+#time {
+  font-size: 46px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+#date {
+  margin-top: 8px;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+#status {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Startbildschirm: eine Reihe im unteren Drittel */
+#home {
+  position: absolute;
+  left: 0;
+  top: 636px;
+  width: 1920px;
+  height: 340px;
+  padding: 40px 96px 0;
+  overflow: hidden;
+}
+
+#home-inner {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  transition: transform 260ms ease-out;
+}
+
+/* Alle Apps */
+#all {
+  position: absolute;
+  top: 0; left: 0;
+  width: 1920px; height: 1080px;
+}
+
+#all-viewport {
+  position: absolute;
+  top: 150px;
+  left: 0;
+  width: 1920px;
+  height: 930px;
+  padding: 30px 96px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 44px);
+}
+
+#all-inner {
+  position: relative;
+  transition: transform 260ms ease-out;
+}
+
+.all-group-title {
+  margin: 0 0 22px 4px;
+  font-size: 24px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.all-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.all-footer {
+  padding: 10px 0 80px;
+}
+
+.credit {
+  margin-top: 34px;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Kacheln */
+.tile {
+  position: relative;
+  flex: 0 0 auto;
+  border-radius: 22px;
+  transition: transform 200ms ease-out;
+}
+
+.tile.large { width: 312px; height: 187px; margin-right: 40px; }
+.tile.small { width: 236px; height: 142px; margin: 0 36px 70px 0; }
+
+.tile-face {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.tile-face img.tv-icon { max-width: 56%; max-height: 60%; }
+
+.tile-name {
+  padding: 0 20px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  max-height: 2.3em;
+  overflow: hidden;
+}
+
+.tile.small .tile-name { font-size: 24px; }
+
+.tile-shine {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 55%);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.tile-glow {
+  position: absolute;
+  top: 14px; left: 14px; right: 14px; bottom: -6px;
+  border-radius: 22px;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.tile-label {
+  position: absolute;
+  left: -20px; right: -20px;
+  top: 100%;
+  margin-top: 22px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.tile.small .tile-label { font-size: 20px; margin-top: 16px; }
+
+.tile.focused { transform: scale(1.12); z-index: 2; }
+.tile.focused .tile-shine,
+.tile.focused .tile-glow,
+.tile.focused .tile-label { opacity: 1; }
+
+.tile.moving .tile-face { box-shadow: 0 0 0 5px #fff, 0 28px 60px rgba(0, 0, 0, 0.7); }
+
+/* Markenkacheln */
+.brand-magenta .tile-face { background: #e20074; }
+.brand-youtube .tile-face { background: #fff; }
+.brand-prime .tile-face { background: #0f171e; }
+.brand-netflix .tile-face { background: #000; }
+
+.brand-logo { height: 46%; }
+.brand-youtube .brand-logo { height: 40%; }
+.brand-netflix .brand-logo { height: 52%; }
+.brand-magenta .brand-logo { height: 34%; margin-bottom: 8px; }
+
+.wordmark {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  color: #fff;
+}
+
+.brand-magenta .wordmark { font-size: 30px; font-weight: 600; letter-spacing: 0; }
+.tile.small.brand-magenta .wordmark { font-size: 23px; }
+
+.prime-word { font-size: 46px; }
+.prime-word span { color: #00a8e1; }
+.tile.small .prime-word { font-size: 35px; }
+
+/* Kachel „Alle Apps“ */
+.all-apps .tile-face { background: rgba(255, 255, 255, 0.18); }
+
+.dots {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.dots i {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0 8px 8px 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.dots i:nth-child(3n) { margin-right: 0; }
+
+/* Textknöpfe in „Alle Apps“ */
+.action {
+  display: inline-block;
+  margin: 0 22px 0 0;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.85);
+  transition: transform 160ms ease-out;
+}
+
+.action.focused {
+  background: #fff;
+  color: #000;
+  transform: scale(1.06);
+}
+
+.empty {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Kontextmenü */
+#overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 1920px; height: 1080px;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+#menu {
+  width: 580px;
+  padding: 34px 28px 22px;
+  border-radius: 30px;
+  background: rgba(36, 38, 46, 0.97);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.menu-title {
+  margin: 0 10px 20px;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.menu-item {
+  margin-bottom: 8px;
+  padding: 17px 22px;
+  border-radius: 14px;
+  font-size: 25px;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.menu-item.focused {
+  background: #fff;
+  color: #000;
+}
+
+body.all-open #hint {
+  top: 70px;
+  bottom: auto;
+  font-size: 22px;
+}
+
+#hint {
+  position: absolute;
+  left: 96px;
+  bottom: 40px;
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.6);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+#toast {
+  position: absolute;
+  left: 510px;
+  bottom: 70px;
+  width: 900px;
+  padding: 20px 28px;
+  border-radius: 16px;
+  background: rgba(36, 38, 46, 0.96);
+  text-align: center;
+  font-size: 24px;
+  z-index: 20;
+}

@@ -1,0 +1,14 @@
+{
+  "name": "tizenbrew-home",
+  "version": "0.1.0",
+  "description": "Ein schlichter Startbildschirm ohne Werbung für Samsung-TVs, als TizenBrew-Modul.",
+  "packageType": "app",
+  "appName": "Home",
+  "appPath": "app/index.html",
+  "serviceFile": "service/service.js",
+  "keys": ["ColorF0Red"],
+  "license": "MIT",
+  "scripts": {
+    "preview": "node dev/dev-server.js"
+  }
+}
